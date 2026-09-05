@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrueFace AI 3.0 | Deepfake Detector</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard">
+        <div class="main-panel card">
+            <div class="header">
+                <h1><i class="fa-solid fa-microchip"></i> TrueFace AI</h1>
+                <p class="subtitle">Advanced Facial Artifact Detection System</p>
+            </div>
+            
+            <form action="/" method="POST" enctype="multipart/form-data" id="upload-form">
+                <div class="upload-zone" id="drop-zone">
+                    <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                    <p id="file-name">Drag & Drop an image here or <strong>Click to Browse</strong></p>
+                    <input type="file" name="file" id="file-input" accept="image/*" required hidden>
+                </div>
+                
+                <button type="submit" id="analyze-btn"><i class="fa-solid fa-magnifying-glass"></i> Analyze Image</button>
+                
+                <div id="loading-state" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>Scanning for AI rendering artifacts and deepfake blending boundaries...</p>
+                </div>
+            </form>
+
+            {% if prediction %}
+            <div class="result-section">
+                <div class="image-preview">
+                    <img src="{{ url_for('static', filename='uploads/' + uploaded_image) }}" alt="Analyzed Face">
+                    <div class="scan-line"></div> </div>
+                
+                <div class="prediction-details">
+                    <h3>Classification: <span class="badge {{ prediction|lower|replace(' ', '-') }}">{{ prediction }}</span></h3>
+                    
+                    <div class="confidence-wrapper">
+                        <div class="confidence-header">
+                            <span>Confidence Score</span>
+                            <span>{{ confidence }}%</span>
+                        </div>
+                        <div class="confidence-track">
+                            <div class="confidence-fill" style="width: {{ confidence }}%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="info-panels">
+            <div class="card info-card">
+                <h3><i class="fa-solid fa-gears"></i> How It Works</h3>
+                <ul class="process-list">
+                    <li><strong>1. Preprocessing:</strong> The image is resized to 256x256 and center-cropped to 224x224 to isolate facial features without warping.</li>
+                    <li><strong>2. Normalization:</strong> Pixel values are standardized to match the ImageNet distribution.</li>
+                    <li><strong>3. Feature Extraction:</strong> The image passes through our CNN to identify microscopic patterns.</li>
+                    <li><strong>4. Classification:</strong> The final Fully Connected layer outputs probability scores using a Softmax function.</li>
+                </ul>
+            </div>
+
+            <div class="card info-card">
+                <h3><i class="fa-solid fa-brain"></i> Under the Hood: ResNet-18</h3>
+                <p>TrueFace AI is powered by a custom-tuned <strong>Convolutional Neural Network (CNN)</strong> based on the ResNet-18 architecture.</p>
+                <div class="tech-tags">
+                    <span>Transfer Learning</span>
+                    <span>PyTorch</span>
+                    <span>AdamW</span>
+                </div>
+                <p class="small-text">
+                    <strong>Why ResNet?</strong> Standard deep networks suffer from the "vanishing gradient" problem. ResNet introduces <em>Residual Connections</em> (skip connections), allowing data to bypass layers. This makes the network highly sensitive to the subtle, high-frequency pixel anomalies found in Deepfakes and AI-generated media.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const fileNameDisplay = document.getElementById('file-name');
+        const form = document.getElementById('upload-form');
+        const analyzeBtn = document.getElementById('analyze-btn');
+        const loadingState = document.getElementById('loading-state');
+
+        // Make the drop zone clickable
+        dropZone.addEventListener('click', () => fileInput.click());
+
+        // Update text when file is selected via click
+        fileInput.addEventListener('change', function() {
+            if(this.files && this.files.length > 0) {
+                fileNameDisplay.innerHTML = `<i class="fa-solid fa-image"></i> ${this.files[0].name}`;
+                dropZone.style.borderColor = "#4facfe";
+                dropZone.style.backgroundColor = "rgba(79, 172, 254, 0.1)";
+            }
+        });
+
+        // Drag and drop styling
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.style.borderColor = "#4facfe";
+            dropZone.style.backgroundColor = "rgba(79, 172, 254, 0.1)";
+        });
+
+        dropZone.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            dropZone.style.borderColor = "#bdc3c7";
+            dropZone.style.backgroundColor = "#fafafa";
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            if(e.dataTransfer.files.length > 0) {
+                fileInput.files = e.dataTransfer.files;
+                fileNameDisplay.innerHTML = `<i class="fa-solid fa-image"></i> ${e.dataTransfer.files[0].name}`;
+                dropZone.style.borderColor = "#4facfe";
+                dropZone.style.backgroundColor = "rgba(79, 172, 254, 0.1)";
+            }
+        });
+
+        // Show loading state on submit
+        form.addEventListener('submit', () => {
+            analyzeBtn.style.display = 'none';
+            loadingState.style.display = 'flex';
+        });
+    </script>
+</body>
+</html>
