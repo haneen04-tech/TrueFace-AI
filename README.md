@@ -27,8 +27,7 @@ Confidence Score
 * **Image Preprocessing:** Resizing, center cropping, and ImageNet-based normalization for consistent model input.
 * **Confidence Scoring:** Uses Softmax probabilities to display the model's prediction confidence.
 * **Web-Based Inference:** Upload an image directly through the Flask application.
-* **Authentication:** Supports user registration, login, sessions, and protected application pages.
-* **Image Processing:** Uses PIL/OpenCV for handling and preprocessing uploaded images.
+* **Image Processing:** Uses PIL and Torchvision for handling and preprocessing uploaded images.
 
 
 ## 🧠 How It Works
@@ -37,7 +36,7 @@ Confidence Score
 2. **Image Preprocessing:** The image is processed and transformed into the format expected by ResNet-18.
 3. **Feature Extraction:** The trained ResNet-18 model extracts visual features from the image.
 4. **Model Prediction:** The final classification layer produces predictions for three classes.
-5. **Probability Scaling:** Softmax converts the model output into class probabilities.
+5. **Confidence Estimation:** Softmax converts the model output into class probabilities.
 6. **Result Delivery:** The application displays the predicted category and confidence score.
 
 
@@ -51,10 +50,11 @@ Confidence Score
 | **Model** | ResNet-18 |
 | **Backend** | Flask |
 | **Frontend** | HTML, CSS, JavaScript |
-| **Image Processing** | PIL, OpenCV |
-| **Database** | SQLite / MongoDB |
-| **Training Techniques** | Transfer Learning, Data Augmentation, Dropout |
-| **Confidence Calibration** | Temperature Scaling |
+| **Image Processing** | PIL, Torchvision |
+| **Training Techniques** | 	Transfer Learning, Fine-Tuning, Data Augmentation, Dropout|
+| **Optimizer** |	AdamW |	
+| **Loss Function** |CrossEntropyLoss |	
+| **Confidence Estimation** |Softmax |
 
 
 <img width="732" height="740" alt="image" src="https://github.com/user-attachments/assets/8319c809-af27-4f91-9ca2-4cce499b3f52" />
@@ -68,9 +68,10 @@ Follow these steps to set up and run the project locally:
 
 ### 1. Clone the Repository
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_LINK
-cd TrueFace_AI_3.0
+git clone https://github.com/haneen04-tech/TrueFace-AI.git
+cd TrueFace-AI
 ```
+
 
 ### 2. Create a Virtual Environment
 ```bash
@@ -100,6 +101,7 @@ pip install -r requirements.txt
 ```bash
 python app.py
 ```
+Pretrained Model: The trained model weights (trueface_model.pth) are included in the repository, allowing users to perform inference without retraining the model.
 
 Once started, open your web browser and navigate to:
 👉 **http://127.0.0.1:5000**
@@ -109,7 +111,7 @@ Once started, open your web browser and navigate to:
 * **Consistent Image Preprocessing:** Different image sizes and formats can affect model predictions. A standardized preprocessing pipeline ensures uploaded images are transformed consistently before inference.
 * **Adapting ResNet-18:** The original ImageNet model supports many classes, so its final classification layer was replaced to produce predictions for the project's three target classes.
 * **Deploying the Model with Flask:** The trained PyTorch model needs to be loaded and connected to the web application's image-upload workflow so predictions can be generated from user uploads.
-* **Improving Confidence Reliability:** Temperature scaling is used as a calibration technique to make prediction probabilities more meaningful instead of treating raw confidence as absolute certainty.
+* **Confidence Estimation:**  Softmax is used to convert model outputs into class probabilities. These probabilities represent prediction confidence but do not guarantee prediction correctness.
 
 ## ⚠️ Limitations
 
@@ -117,9 +119,11 @@ Once started, open your web browser and navigate to:
 * **Unseen Techniques:** New or unseen image-generation techniques may be harder to classify.
 * **Artifact Sensitivity:** Image compression, resizing, and other transformations can affect predictions.
 * **Probabilistic Nature:** A confidence score represents the model's estimated probability; it is not proof that an image is authentic or fake.
+* **Model Evaluation:** The current training pipeline does not include an independent validation or test split. Therefore, training accuracy alone cannot establish the model's performance on unseen images.
 ## 🔮 Future Improvements
 
-* **Video Deepfake Detection:** Extend the model capabilities to handle video files by breaking them into frames and analysis sequences.
+* **Video Deepfake Detection:** Extend the model to handle video files by extracting frames and analyzing temporal patterns.
+* **Model Evaluation:** Introduce independent validation and test datasets to evaluate accuracy, precision, recall, F1-score, and generalization performance.
 * **Dataset Expansion:** Train the system on larger, more diverse datasets to improve generalisation across various skin tones, lighting conditions, and camera angles.
 * **Cloud Deployment & Scalability:** Deploy the application using cloud infrastructure (like AWS or GCP) with scalable inference containers to handle high concurrent traffic.
 ## 🤝 Contributing
